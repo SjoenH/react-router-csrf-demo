@@ -23,6 +23,27 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+export function loader({ }: Route.LoaderArgs) {
+  // Provide CSRF token or other data here
+  return { csrf: "valid" };
+}
+
+export const middleware: Route.MiddlewareFunction[] = [
+  async ({ request, context }, next) => {
+    if (request.method === "POST") {
+      const formData = await request
+        .clone()
+        .formData();
+
+      const csrf = formData.get("csrf");
+      if (!csrf || csrf !== "valid") {
+        throw Error("CSRF token missing");
+      }
+    }
+    return next();
+  },
+];
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
